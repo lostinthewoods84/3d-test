@@ -4,8 +4,10 @@
 
 | File | Purpose |
 |---|---|
-| `mothers_day_pot.scad` | Parametric OpenSCAD source — edit & re-export as needed |
-| `export_stl.sh` | Shell script to render the STL with the OpenSCAD CLI |
+| `mothers_day_pot.step` | Universal CAD file (BREP) — opens in Fusion 360, SolidWorks, FreeCAD, Onshape, etc. |
+| `mothers_day_pot.stl` | Mesh deliverable for slicers (Cura, PrusaSlicer, …) |
+| `mothers_day_pot.py` | Parametric CadQuery source — edit & re-export as needed |
+| `export_step.sh` | Shell script to regenerate `.step` and `.stl` from the source |
 | `cura_settings.md` | Cura 5.x slicer configuration |
 | `print_guide.md` | This file |
 
@@ -29,27 +31,27 @@
 
 ## Step-by-Step Workflow
 
-### 1. Export the STL
+### 1. Get the model
 
-**Option A — OpenSCAD GUI**
-1. Open `mothers_day_pot.scad` in OpenSCAD.
-2. Press **F6** (Full Render).
-3. File → Export → Export as STL → save `mothers_day_pot.stl`.
+The repo already contains `mothers_day_pot.step` and `mothers_day_pot.stl`,
+so the simplest path is: drop the `.stl` into your slicer and skip ahead to
+step 3. If you opened the `.step` in CAD and want a fresh mesh, export STL
+from there.
 
-**Option B — Command line**
+**Re-generate from source** (only needed if you changed a parameter):
+
 ```bash
 cd mothers-day-pot
-chmod +x export_stl.sh
-./export_stl.sh
+pip install cadquery        # one-time
+chmod +x export_step.sh
+./export_step.sh            # writes mothers_day_pot.step + .stl
 ```
-Requires OpenSCAD installed: `sudo apt install openscad` or download from [openscad.org](https://openscad.org/downloads.html).
 
 ### 2. Validate the mesh (optional but recommended)
 
-In OpenSCAD after F6, the status bar should read:
-> **Manifold: yes** — if it says "non-manifold", check the SCAD for geometry errors.
+CadQuery emits a manifold BREP, so the STEP is correct by construction.
+For the STL, **admesh** (CLI mesh repair tool) gives a quick sanity check:
 
-Or use **admesh** (CLI mesh repair tool):
 ```bash
 admesh mothers_day_pot.stl
 ```
@@ -84,7 +86,7 @@ Expected: 0 errors, near-zero degenerate facets.
 
 ## Adjustable Parameters
 
-All are at the top of `mothers_day_pot.scad`. Re-export after any change.
+All are at the top of `mothers_day_pot.py`. Re-run `./export_step.sh` after any change.
 
 | Parameter | Default | To reduce print time | To improve strength |
 |---|---|---|---|
@@ -92,7 +94,6 @@ All are at the top of `mothers_day_pot.scad`. Re-export after any change.
 | `wall_t` | 2.0 mm | — | Increase to 2.4 mm |
 | `text_depth` | 0.8 mm | — | Increase to 1.0 mm |
 | `text_size` | 13 mm | — | Increase to 15 mm |
-| `$fn` | 128 | Reduce to 64 (preview only) | — |
 
 ---
 
@@ -106,8 +107,8 @@ Target: ≤ 60 min on Ender 3 V3 SE at 65 mm/s, 0.28 mm layers, 10% infill.
 | 68 mm | 46–52 min ✓ | 38–43 min ✓ |
 
 If Cura reports > 60 min:
-1. Reduce `height` to `68` in the SCAD file.
-2. Re-export STL.
+1. Reduce `height` to `68` in `mothers_day_pot.py`.
+2. Run `./export_step.sh` to regenerate the STL.
 3. Re-slice.
 
 ---

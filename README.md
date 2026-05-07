@@ -15,15 +15,21 @@
 
 ## Quick Start
 
-```bash
-# 1. Export the STL
-cd mothers-day-pot
-openscad -o mothers_day_pot.stl mothers_day_pot.scad
+The pot ships as a **STEP** file — open it in Fusion 360, SolidWorks, FreeCAD,
+Onshape, or any CAD tool, or send it straight to your slicer:
 
-# 2. Load in Cura, apply settings from cura_settings.md, slice, print
+```bash
+cd mothers-day-pot
+# STEP and STL are both pre-built in this folder.
+# Drop mothers_day_pot.stl into Cura (or your slicer of choice).
 ```
 
-Or open `mothers_day_pot.scad` in the OpenSCAD GUI → **F6** → File → Export as STL.
+To regenerate from source after changing a parameter:
+
+```bash
+pip install cadquery        # one-time
+./export_step.sh            # writes mothers_day_pot.step + .stl
+```
 
 ---
 
@@ -49,30 +55,36 @@ Or open `mothers_day_pot.scad` in the OpenSCAD GUI → **F6** → File → Expor
 
 ```
 mothers-day-pot/
-├── mothers_day_pot.scad   # Parametric OpenSCAD source (edit here)
-├── export_stl.sh          # CLI render script (requires openscad)
+├── mothers_day_pot.py     # Parametric CadQuery source (edit here)
+├── mothers_day_pot.step   # Universal CAD deliverable (BREP)
+├── mothers_day_pot.stl    # Mesh deliverable for slicers
+├── export_step.sh         # CLI render script (requires cadquery)
 ├── cura_settings.md       # Full Cura 5.x slicer profile
 └── print_guide.md         # Step-by-step workflow + validation checklist
 ```
 
-### mothers_day_pot.scad
+### mothers_day_pot.py
 
 All parameters are at the top of the file:
 
-```openscad
-top_inner_d    = 102;    // Top inner diameter (mm)
-bottom_inner_d = 85;     // Bottom inner diameter (mm)
-height         = 75;     // Pot height (mm)
-wall_t         = 2.0;    // Wall thickness (mm)
-base_t         = 3.0;    // Base thickness (mm)
-drain_d        = 6.35;   // Drainage hole diameter (mm)
-name_front     = "Iver";
-name_back      = "Rainer";
-text_size      = 13;     // Character height (mm)
-text_depth     = 0.8;    // Emboss height (mm)
+```python
+top_inner_d    = 102.0   # Top inner diameter (mm)
+bottom_inner_d = 85.0    # Bottom inner diameter (mm)
+height         = 75.0    # Pot height (mm)
+wall_t         = 2.0     # Wall thickness (mm)
+base_t         = 3.0     # Base thickness (mm)
+drain_d        = 6.35    # Drainage hole diameter (mm)
+name_front     = "Iver"
+name_back      = "Rainer"
+text_size      = 13.0    # Character height (mm)
+text_depth     = 0.8     # Emboss height (mm)
 ```
 
-Change any value and re-export. No other files need editing.
+CadQuery is built on OpenCASCADE, so the STEP it exports is a real BREP solid
+(parametric surfaces, exact geometry) — not a triangulated approximation.
+
+Change any value, run `./export_step.sh`, and both `mothers_day_pot.step` and
+`mothers_day_pot.stl` are rewritten. No other files need editing.
 
 **Reduce print time:** lower `height` from 75 to 68 — saves ~6–8 min.  
 **Different names:** update `name_front` / `name_back` — geometry recalculates automatically.
@@ -101,12 +113,10 @@ See `cura_settings.md` for the full table, temperature reference, and time estim
 The model is a single CSG tree — manifold by construction:
 
 ```
-difference()
-  union()
-    outer_shell()          // tapered frustum, Ø106 → 89 mm OD
-    all_text()             // both names clipped to emboss zone
-  inner_cavity()           // hollows the pot (starts at z = base_t)
-  drain_hole()             // 6.35 mm bore + chamfer
+outer_shell()              # tapered frustum, Ø106 → 89 mm OD
+  .fuse(all_text())        # both names clipped to emboss zone
+  .cut(inner_cavity())     # hollows the pot (starts at z = base_t)
+  .cut(drain_hole())       # 6.35 mm bore + chamfer
 ```
 
 Text is extruded radially from the pot axis, then clipped to an annular band exactly `text_depth` proud of the outer wall. This gives consistent emboss depth across the taper without any manual surface-mapping.
@@ -115,7 +125,8 @@ Text is extruded radially from the pot axis, then clipped to an annular band exa
 
 ## Print Orientation
 
-Load the STL flat on the build plate — no rotation needed.
+Load `mothers_day_pot.stl` (or import the STEP into your slicer) flat on the
+build plate — no rotation needed.
 
 ```
 Side view:
