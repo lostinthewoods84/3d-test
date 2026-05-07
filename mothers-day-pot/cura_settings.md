@@ -48,7 +48,7 @@ Choose 5 lines for a pot that will be watered regularly.
 | 5 walls, 0.28 mm layers, 10% infill | **52–58 min** |
 | 2 walls, 0.28 mm layers, 10% infill | **43–48 min** |
 
-> If Cura reports > 60 min with 5 walls, reduce **height** in `mothers_day_pot.scad` from `75` to `68` mm and re-export. Re-slice immediately — no other change required.
+> If Cura reports > 60 min with 5 walls, reduce **height** in `mothers_day_pot.py` from `75` to `68` mm and run `./export_step.sh`. Re-slice immediately — no other change required.
 
 ---
 
