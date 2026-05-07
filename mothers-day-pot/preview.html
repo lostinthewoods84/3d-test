@@ -362,10 +362,10 @@ function buildPot() {
   const rTop  = lerp(P.botOuterR, P.topOuterR, zTop / P.height) + P.textDepth + 0.4;
   const rBot  = lerp(P.botOuterR, P.topOuterR, zBot / P.height) + P.textDepth + 0.4;
 
-  // Facing angles: "Iver" toward viewer (+Z), "Rainer" away (-Z)
-  // In Three.js CylinderGeometry with thetaStart: angle 0 is at +X,
-  // so to face +Z we use thetaStart centred at π/2.
-  const faces = [Math.PI / 2, -Math.PI / 2];
+  // Facing angles: "Iver" toward viewer (+Z), "Rainer" away (-Z).
+  // Three.js CylinderGeometry uses x = r·sin(θ), z = r·cos(θ), so θ=0
+  // is at +Z and θ=π is at -Z.
+  const faces = [0, Math.PI];
 
   faces.forEach((facing, i) => {
     const labelGeo = new THREE.CylinderGeometry(
@@ -376,8 +376,15 @@ function buildPot() {
     );
     labelGeo.translate(0, midH, 0);
 
+    // Around a cylinder's outer surface, U increases right→left from a
+    // viewer outside the cylinder, so flip the texture to keep text upright.
+    const tex = makeLabel(P.textNames[i]);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.repeat.x = -1;
+    tex.offset.x = 1;
+
     const mat = new THREE.MeshStandardMaterial({
-      map:         makeLabel(P.textNames[i]),
+      map:         tex,
       roughness:   0.55,
       transparent: false,
       side:        THREE.FrontSide,
